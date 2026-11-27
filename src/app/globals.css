@@ -1,0 +1,403 @@
+@import "tailwindcss";
+
+:root {
+  /* Core Swiss Editorial Palette (65% Paper / 25% Ink / 7% Concrete / 3% Signal) */
+  --paper: #f1efe8;
+  --paper-raised: #f8f6f0;
+  --ink: #22221f;
+  --concrete: #d6d2c8;
+  --signal: #f04432;
+  --signal-ink: #b82314;
+  --signal-on-dark: #ff7061;
+  --muted: #85847b;
+  --muted-ink: #55544d;
+
+  /* Structural Rules */
+  --rule: rgba(34, 34, 31, 0.2);
+  --rule-strong: #22221f;
+
+  /* Typography */
+  --font-display: "Space Grotesk", system-ui, -apple-system, sans-serif;
+  --font-serif: "DM Serif Display", Georgia, serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Fluid Responsive Type Scale (max <= 2.5 * min for 500% zoom accessibility) */
+  --text-hero: clamp(2.25rem, 1.5rem + 3.25vw, 4.95rem);
+  --text-section: clamp(1.95rem, 1.3rem + 2.2vw, 3.85rem);
+  --text-project: clamp(1.6rem, 1.2rem + 1.35vw, 2.75rem);
+  --text-body: clamp(1rem, 0.96rem + 0.18vw, 1.125rem);
+  --text-meta: 0.75rem;
+
+  /* Layout & Grid Spec (Max 1440px, 64px desktop / 32px tablet / 20px mobile gutter, 0-3px radius) */
+  --max-width: 90rem;
+  --gutter: clamp(1.25rem, 0.6rem + 3vw, 4rem);
+  --header-h: 4rem;
+  --radius-sharp: 2px;
+
+  /* Motion */
+  --ease-swiss: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur-fast: 150ms;
+  --dur-ui: 260ms;
+}
+
+@theme {
+  --color-paper: var(--paper);
+  --color-ink: var(--ink);
+  --color-concrete: var(--concrete);
+  --color-signal: var(--signal);
+  --color-signal-ink: var(--signal-ink);
+  --color-muted: var(--muted);
+  --color-muted-ink: var(--muted-ink);
+  --font-display: var(--font-display);
+  --font-serif: var(--font-serif);
+  --font-mono: var(--font-mono);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  color-scheme: light;
+  background-color: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-display);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+body {
+  min-height: 100dvh;
+  background-color: var(--paper);
+  color: var(--ink);
+  overflow-x: clip;
+  caret-color: var(--signal);
+}
+
+::selection {
+  background-color: var(--ink);
+  color: var(--paper);
+}
+
+:where(a:any-link, button, input, textarea, select, summary):focus-visible {
+  outline: 2.5px solid var(--signal);
+  outline-offset: 3px;
+}
+
+.visually-hidden:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
+
+.skip-link {
+  position: fixed;
+  top: 0.75rem;
+  left: 0.75rem;
+  z-index: 200;
+  background: var(--ink);
+  color: var(--paper);
+  padding: 0.6rem 1rem;
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  text-decoration: none;
+  border: 1.5px solid var(--signal);
+}
+
+.workshop-container {
+  width: 100%;
+  max-width: var(--max-width);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+/* Native Scroll-Driven Reading Progress Hairline */
+.workshop-scroll-track {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  z-index: 120;
+  background: rgba(34, 34, 31, 0.1);
+  pointer-events: none;
+}
+
+.workshop-scroll-bar {
+  width: 100%;
+  height: 100%;
+  background: var(--signal);
+  transform-origin: 0 50%;
+  transform: scaleX(var(--scroll-progress, 0));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: scroll()) {
+    @keyframes workshop-progress {
+      from {
+        transform: scaleX(0);
+      }
+      to {
+        transform: scaleX(1);
+      }
+    }
+
+    .workshop-scroll-bar {
+      animation: workshop-progress auto linear;
+      animation-timeline: scroll(root block);
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .workshop-scroll-bar {
+    animation: none !important;
+  }
+}
+
+/* Sticky Top Navigation (Minimal Architectural Rule Bar - never a floating pill) */
+.workshop-header {
+  position: sticky;
+  top: 0;
+  z-index: 90;
+  min-block-size: var(--header-h);
+  background: rgba(241, 239, 232, 0.94);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--rule);
+}
+
+.workshop-nav {
+  scroll-target-group: auto;
+}
+
+.workshop-nav a {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 2.5rem;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted-ink);
+  text-decoration: none;
+  transition: color var(--dur-fast) ease;
+}
+
+.workshop-nav a:hover,
+.workshop-nav a.target-current {
+  color: var(--ink);
+}
+
+.workshop-nav a.target-current::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0.45rem;
+  height: 2px;
+  background: var(--signal);
+}
+
+/* Swiss Brutalist Controls */
+.btn-workshop {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  min-block-size: 2.85rem;
+  padding: 0.65rem 1.25rem;
+  border-radius: var(--radius-sharp);
+  border: 1px solid var(--ink);
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--dur-ui) var(--ease-swiss),
+    color var(--dur-ui) var(--ease-swiss),
+    border-color var(--dur-ui) var(--ease-swiss),
+    transform var(--dur-fast) ease;
+}
+
+.btn-workshop-primary {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.btn-workshop-primary:hover {
+  background: var(--signal);
+  border-color: var(--signal);
+  color: var(--paper);
+  transform: translateY(-2px);
+}
+
+.btn-workshop-outline {
+  background: transparent;
+  color: var(--ink);
+}
+
+.btn-workshop-outline:hover {
+  background: var(--concrete);
+  transform: translateY(-2px);
+}
+
+.btn-workshop-signal {
+  background: var(--signal-ink);
+  border-color: var(--signal-ink);
+  color: var(--paper);
+}
+
+.btn-workshop-signal:hover {
+  background: var(--ink);
+  border-color: var(--ink);
+  transform: translateY(-2px);
+}
+
+/* Status Blinking Indicator (with accessible reduced-motion override) */
+.status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--signal);
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .status-dot--live {
+    animation: signal-pulse 2.2s ease-in-out infinite;
+  }
+}
+
+@keyframes signal-pulse {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.45;
+    transform: scale(0.82);
+  }
+}
+
+/* Kinetic Typographic Curtain for Page/Case-Study Transitions */
+.transition-curtain {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  background: var(--ink);
+  color: var(--paper);
+  display: grid;
+  place-items: center;
+  padding: var(--gutter);
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.24s var(--ease-swiss), visibility 0.24s;
+}
+
+.transition-curtain.is-active {
+  pointer-events: all;
+  opacity: 1;
+  visibility: visible;
+}
+
+/* Selected Work Hover Row Interactions */
+.work-row {
+  border-top: 1px solid var(--rule);
+  transition: background-color var(--dur-ui) var(--ease-swiss);
+}
+
+.work-row:last-child {
+  border-bottom: 1px solid var(--rule);
+}
+
+.work-row:hover {
+  background-color: rgba(214, 210, 200, 0.34);
+}
+
+/* Natural Full-Color Portrait with Smooth Hover Zoom */
+.workshop-portrait {
+  filter: contrast(1.04) saturate(1.06);
+  transition: filter 0.45s var(--ease-swiss), transform 0.6s var(--ease-swiss);
+}
+
+.portrait-frame:hover .workshop-portrait {
+  filter: contrast(1.08) saturate(1.1);
+  transform: scale(1.03);
+}
+
+/* Reduce Motion Overrides (User Manual Toggle + OS) */
+body.reduce-motion-manual .workshop-scroll-bar,
+body.reduce-motion-manual .status-dot--live {
+  animation: none !important;
+}
+
+body.reduce-motion-manual *,
+body.reduce-motion-manual *::before,
+body.reduce-motion-manual *::after {
+  scroll-behavior: auto !important;
+  transition-duration: 0.08s !important;
+  animation-duration: 0.08s !important;
+}
+
+@media (forced-colors: active) {
+  .btn-workshop,
+  .work-row,
+  .workshop-header {
+    border-color: ButtonText;
+  }
+  .workshop-nav a.target-current::after {
+    background: Highlight;
+  }
+}
+
+@media print {
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+  .no-print,
+  .workshop-header,
+  .workshop-scroll-track,
+  .transition-curtain {
+    display: none !important;
+  }
+}
